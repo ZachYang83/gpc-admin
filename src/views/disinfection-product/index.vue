@@ -1,0 +1,260 @@
+<template>
+  <div class="app-container">
+    <!-- 搜索栏 -->
+    <div class="filter-bar">
+      <el-input
+        v-model="queryParams.keyword"
+        placeholder="产品名称 / 品牌 / 执行标准 / 生产单位 / 责任单位"
+        clearable
+        style="width: 320px"
+        @keyup.enter.native="handleQuery"
+      />
+      <el-select v-model="queryParams.productCategory" placeholder="产品大类" clearable filterable style="width: 150px">
+        <el-option v-for="o in categoryOpts" :key="o" :label="o" :value="o" />
+      </el-select>
+      <el-select v-model="queryParams.category" placeholder="类别" clearable filterable allow-create default-first-option style="width: 130px">
+        <el-option v-for="o in subCategoryOpts" :key="o" :label="o" :value="o" />
+      </el-select>
+      <el-select v-model="queryParams.marketStatus" placeholder="上市状态" clearable style="width: 130px">
+        <el-option v-for="o in marketStatusOpts" :key="o" :label="o" :value="o" />
+      </el-select>
+      <el-button type="primary" icon="el-icon-search" @click="handleQuery">查询</el-button>
+      <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+      <el-button type="success" icon="el-icon-plus" @click="handleAdd">新增消毒产品</el-button>
+    </div>
+
+    <!-- 列表 -->
+    <el-card shadow="never">
+      <el-table ref="table" v-loading="loading" :data="list" border stripe :height="tableHeight">
+        <el-table-column prop="productId" label="产品ID" width="80" align="center" />
+        <el-table-column prop="productName" label="产品名称" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="brandSeries" label="品牌/系列" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="executionStandardNo" label="执行标准号" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="manufacturerName" label="生产单位" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="chinaResponsibleUnit" label="在华责任单位" min-width="170" show-overflow-tooltip />
+        <el-table-column label="上市状态" width="100" align="center">
+          <template slot-scope="{ row }">
+            <el-tag :type="statusTagType(row.marketStatus)" size="mini">{{ row.marketStatus || '—' }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="productCategory" label="产品大类" width="110" align="center" />
+        <el-table-column label="操作" width="150" align="center" fixed="right">
+          <template slot-scope="{ row }">
+            <el-button type="text" @click="handleEdit(row)">编辑</el-button>
+            <el-button type="text" class="danger" @click="handleDelete(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <div class="pagination-wrap">
+        <el-pagination
+          background
+          :current-page="queryParams.pageNum"
+          :page-size="queryParams.pageSize"
+          :page-sizes="[10, 15, 20, 50]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handlePageChange"
+        />
+      </div>
+    </el-card>
+
+    <!-- 新增 / 编辑 -->
+    <el-dialog :title="dialogType === 'add' ? '新增消毒产品' : '编辑消毒产品'" :visible.sync="dialogVisible" width="820px" @closed="resetForm">
+      <el-form ref="form" :model="form" :rules="rules" label-width="130px">
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="产品ID">
+              <el-input v-model="form.productId" disabled placeholder="系统自动生成" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品名称" prop="productName">
+              <el-input v-model="form.productName" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品大类">
+              <el-select v-model="form.productCategory" placeholder="请选择/输入" clearable filterable allow-create default-first-option style="width: 100%">
+                <el-option v-for="o in categoryOpts" :key="o" :label="o" :value="o" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="类别">
+              <el-select v-model="form.category" placeholder="请选择/输入" clearable filterable allow-create default-first-option style="width: 100%">
+                <el-option v-for="o in subCategoryOpts" :key="o" :label="o" :value="o" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12"><el-form-item label="品牌/系列"><el-input v-model="form.brandSeries" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="规格" prop="specification"><el-input v-model="form.specification" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="执行标准号"><el-input v-model="form.executionStandardNo" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="剂型"><el-input v-model="form.dosageForm" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="在华责任单位"><el-input v-model="form.chinaResponsibleUnit" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="责任单位信用代码"><el-input v-model="form.chinaResponsibleUnitCreditCode" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="生产单位名称"><el-input v-model="form.manufacturerName" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="生产单位信用代码"><el-input v-model="form.manufacturerCreditCode" /></el-form-item></el-col>
+          <el-col :span="12">
+            <el-form-item label="上市状态">
+              <el-select v-model="form.marketStatus" placeholder="请选择" clearable filterable allow-create default-first-option style="width: 100%">
+                <el-option v-for="o in marketStatusOpts" :key="o" :label="o" :value="o" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24"><el-form-item label="主要原料"><el-input v-model="form.mainIngredients" type="textarea" :rows="2" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="专利名称"><el-input v-model="form.patentNames" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="专利号"><el-input v-model="form.patentNumbers" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2023销量(万)"><el-input-number v-model="form.sales2023" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2024销量(万)"><el-input-number v-model="form.sales2024" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2025销量(万)"><el-input-number v-model="form.sales2025" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="12">
+            <el-form-item label="专利到期">
+              <el-date-picker v-model="form.patentExpireDate" type="date" value-format="yyyy-MM-dd" placeholder="选择日期" style="width: 100%" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12"><el-form-item label="产品照片(文件名)"><el-input v-model="form.productImage" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="填报人"><el-input v-model="form.reporter" /></el-form-item></el-col>
+          <el-col :span="12">
+            <el-form-item label="填报日期">
+              <el-date-picker v-model="form.reportDate" type="date" value-format="yyyy-MM-dd" placeholder="选择日期" style="width: 100%" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24"><el-form-item label="核心优势"><el-input v-model="form.coreAdvantages" type="textarea" :rows="2" /></el-form-item></el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer">
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { getDisinfectionProductPage, addDisinfectionProduct, updateDisinfectionProduct, deleteDisinfectionProduct } from '@/api/disinfectionProduct'
+import tableHeightMixin from '@/mixin/tableHeight'
+
+// 当天日期字符串（填报日期 NOT NULL，默认当天）
+function todayStr() {
+  const d = new Date()
+  const pad = n => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+function defaultForm() {
+  return {
+    productId: undefined,
+    productCategory: '',
+    productName: '',
+    category: '',
+    brandSeries: '',
+    specification: '',
+    executionStandardNo: '',
+    chinaResponsibleUnit: '',
+    chinaResponsibleUnitCreditCode: '',
+    manufacturerName: '',
+    manufacturerCreditCode: '',
+    marketStatus: '',
+    dosageForm: '',
+    mainIngredients: '',
+    patentNames: '',
+    patentNumbers: '',
+    patentExpireDate: null,
+    sales2023: undefined,
+    sales2024: undefined,
+    sales2025: undefined,
+    productImage: '',
+    coreAdvantages: '',
+    reporter: '',
+    reportDate: todayStr()
+  }
+}
+
+export default {
+  name: 'DisinfectionProduct',
+  mixins: [tableHeightMixin],
+  data() {
+    return {
+      loading: false,
+      submitting: false,
+      list: [],
+      total: 0,
+      queryParams: { pageNum: 1, pageSize: 10, keyword: '', productCategory: '', category: '', marketStatus: '' },
+      marketStatusOpts: ['在产', '停产', '注销', '待上市'],
+      categoryOpts: ['消毒剂', '消毒器械', '卫生用品'],
+      subCategoryOpts: ['消毒剂', '消毒器械', '卫生用品', '生物指示物', '灭菌化学指示物', '其他'],
+      dialogVisible: false,
+      dialogType: 'add',
+      form: defaultForm(),
+      rules: {
+        productName: [{ required: true, message: '请输入产品名称', trigger: 'blur' }],
+        specification: [{ required: true, message: '请输入规格', trigger: 'blur' }]
+      }
+    }
+  },
+  created() {
+    this.fetchList()
+  },
+  methods: {
+    async fetchList() {
+      this.loading = true
+      try {
+        const res = await getDisinfectionProductPage(this.queryParams)
+        this.list = res.records || []
+        this.total = res.total || 0
+      } catch (e) {
+        this.list = []
+        this.total = 0
+      } finally {
+        this.loading = false
+      }
+    },
+    handleQuery() { this.queryParams.pageNum = 1; this.fetchList() },
+    resetQuery() {
+      this.queryParams = { pageNum: 1, pageSize: this.queryParams.pageSize, keyword: '', productCategory: '', category: '', marketStatus: '' }
+      this.fetchList()
+    },
+    handleSizeChange(size) { this.queryParams.pageSize = size; this.queryParams.pageNum = 1; this.fetchList() },
+    handlePageChange(page) { this.queryParams.pageNum = page; this.fetchList() },
+    handleAdd() { this.dialogType = 'add'; this.form = defaultForm(); this.dialogVisible = true },
+    handleEdit(row) { this.dialogType = 'edit'; this.form = Object.assign(defaultForm(), row); this.dialogVisible = true },
+    submitForm() {
+      // 字符串字段去首尾空格：全空格变空串会被必填校验拦截，也避免把纯空格存入库
+      Object.keys(this.form).forEach(k => {
+        if (typeof this.form[k] === 'string') this.form[k] = this.form[k].trim()
+      })
+      this.$refs.form.validate(valid => {
+        if (!valid) return
+        this.submitting = true
+        const action = this.dialogType === 'add' ? addDisinfectionProduct(this.form) : updateDisinfectionProduct(this.form)
+        action
+          .then(() => {
+            this.$message.success(this.dialogType === 'add' ? '新增成功' : '修改成功')
+            this.dialogVisible = false
+            this.fetchList()
+          })
+          .catch(() => {})
+          .finally(() => { this.submitting = false })
+      })
+    },
+    handleDelete(row) {
+      this.$confirm(`确认删除消毒产品「${row.productName}」吗？`, '提示', { type: 'warning' })
+        .then(() => deleteDisinfectionProduct(row.productId))
+        .then(() => { this.$message.success('删除成功'); this.fetchList() })
+        .catch(() => {})
+    },
+    resetForm() { this.$refs.form && this.$refs.form.clearValidate() },
+    statusTagType(s) {
+      if (s === '在产' || s === '待上市') return 'success'
+      if (s === '停产' || s === '注销') return 'danger'
+      return 'warning'
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.danger { color: #f56c6c; }
+</style>
