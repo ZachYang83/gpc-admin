@@ -100,7 +100,7 @@ export default {
       list: [],
       total: 0,
       queryParams: { pageNum: 1, pageSize: 10, keyword: '', honer: '' },
-      honerOpts: ['院士', '国医大师', '全国名中医', '省级名中医', '其他'],
+      honerOpts: ['院士', '国医大师'],
       dialogVisible: false,
       dialogType: 'add',
       form: defaultForm(),

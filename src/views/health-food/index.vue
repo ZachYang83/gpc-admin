@@ -91,6 +91,8 @@
           <el-col :span="24"><el-form-item label="主要原料"><el-input v-model="form.mainIngredients" type="textarea" :rows="2" /></el-form-item></el-col>
           <el-col :span="12"><el-form-item label="专利名称"><el-input v-model="form.patentNames" /></el-form-item></el-col>
           <el-col :span="12"><el-form-item label="专利号"><el-input v-model="form.patentNumbers" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2021销量(万)"><el-input-number v-model="form.sales2021" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2022销量(万)"><el-input-number v-model="form.sales2022" :controls="false" style="width: 100%" /></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="2023销量(万)"><el-input-number v-model="form.sales2023" :controls="false" style="width: 100%" /></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="2024销量(万)"><el-input-number v-model="form.sales2024" :controls="false" style="width: 100%" /></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="2025销量(万)"><el-input-number v-model="form.sales2025" :controls="false" style="width: 100%" /></el-form-item></el-col>
@@ -150,6 +152,8 @@ function defaultForm() {
     patentNames: '',
     patentNumbers: '',
     patentExpireDate: null,
+    sales2021: undefined,
+    sales2022: undefined,
     sales2023: undefined,
     sales2024: undefined,
     sales2025: undefined,

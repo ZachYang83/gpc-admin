@@ -5,19 +5,31 @@
       <div class="logo">GPC 后台</div>
       <el-menu
         :default-active="activeMenu"
-        router
         background-color="#304156"
         text-color="#bfcbd9"
         active-text-color="#409EFF"
       >
-        <el-menu-item
-          v-for="r in menuRoutes"
-          :key="r.path"
-          :index="'/' + r.path"
-        >
-          <i :class="r.meta.icon" />
-          <span slot="title">{{ r.meta.title }}</span>
-        </el-menu-item>
+        <template v-for="r in menuRoutes">
+          <el-submenu v-if="r.children && r.children.length" :key="r.path" :index="r.path">
+            <template slot="title">
+              <i :class="r.meta.icon" />
+              <span>{{ r.meta.title }}</span>
+            </template>
+            <el-menu-item
+              v-for="c in r.children"
+              :key="c.path"
+              :index="resolvePath(r.path, c.path)"
+              @click="handleMenuClick(r.path, c.path)"
+            >
+              <i :class="c.meta.icon" />
+              <span slot="title">{{ c.meta.title }}</span>
+            </el-menu-item>
+          </el-submenu>
+          <el-menu-item v-else :key="r.path" :index="resolvePath(r.path)" @click="handleMenuItemClick(r.path)">
+            <i :class="r.meta.icon" />
+            <span slot="title">{{ r.meta.title }}</span>
+          </el-menu-item>
+        </template>
       </el-menu>
     </el-aside>
 
@@ -49,7 +61,7 @@ export default {
   },
   computed: {
     menuRoutes() {
-      // 取根路由的 children 作为菜单
+      // 取根路由 / 的 children 作为侧边栏菜单
       const root = this.$router.options.routes.find(r => r.path === '/')
       return root ? root.children.filter(c => c.meta) : []
     },
@@ -61,6 +73,17 @@ export default {
     }
   },
   methods: {
+    // 拼接绝对路径（以 / 开头），保证 el-menu 的 index 与 $route.path 完全一致，并避免相对路径跳转
+    resolvePath(parentPath, childPath) {
+      const base = parentPath.startsWith('/') ? parentPath : '/' + parentPath
+      return childPath ? (base + '/' + childPath) : base
+    },
+    handleMenuClick(parentPath, childPath) {
+      this.$router.push(this.resolvePath(parentPath, childPath))
+    },
+    handleMenuItemClick(path) {
+      this.$router.push(this.resolvePath(path))
+    },
     handleLogout() {
       this.$confirm('确认退出登录吗？', '提示', { type: 'warning' })
         .then(() => {
