@@ -23,40 +23,48 @@ const routes = [
         meta: { title: '首页', icon: 'el-icon-s-home' }
       },
       {
-        path: 'drug',
-        name: 'Drug',
-        component: () => import('@/views/drug/index.vue'),
-        meta: { title: '药品管理', icon: 'el-icon-first-aid-kit' }
-      },
-      {
-        path: 'cosmetic',
-        name: 'Cosmetic',
-        component: () => import('@/views/cosmetic/index.vue'),
-        meta: { title: '化妆品管理', icon: 'el-icon-magic-stick' }
-      },
-      {
-        path: 'disinfection-product',
-        name: 'DisinfectionProduct',
-        component: () => import('@/views/disinfection-product/index.vue'),
-        meta: { title: '消毒产品管理', icon: 'el-icon-cpu' }
-      },
-      {
-        path: 'general-food',
-        name: 'GeneralFood',
-        component: () => import('@/views/general-food/index.vue'),
-        meta: { title: '普通食品管理', icon: 'el-icon-food' }
-      },
-      {
-        path: 'health-food',
-        name: 'HealthFood',
-        component: () => import('@/views/health-food/index.vue'),
-        meta: { title: '保健食品管理', icon: 'el-icon-apple' }
-      },
-      {
-        path: 'medical-device',
-        name: 'MedicalDevice',
-        component: () => import('@/views/medical-device/index.vue'),
-        meta: { title: '医疗器械管理', icon: 'el-icon-s-cooperation' }
+        path: 'product-management',
+        name: 'ProductManagement',
+        component: () => import('@/views/product-management/index.vue'),
+        meta: { title: '产品管理', icon: 'el-icon-goods' },
+        children: [
+          {
+            path: 'drug',
+            name: 'Drug',
+            component: () => import('@/views/drug/index.vue'),
+            meta: { title: '药品管理', icon: 'el-icon-first-aid-kit' }
+          },
+          {
+            path: 'cosmetic',
+            name: 'Cosmetic',
+            component: () => import('@/views/cosmetic/index.vue'),
+            meta: { title: '化妆品管理', icon: 'el-icon-magic-stick' }
+          },
+          {
+            path: 'disinfection-product',
+            name: 'DisinfectionProduct',
+            component: () => import('@/views/disinfection-product/index.vue'),
+            meta: { title: '消毒产品管理', icon: 'el-icon-cpu' }
+          },
+          {
+            path: 'general-food',
+            name: 'GeneralFood',
+            component: () => import('@/views/general-food/index.vue'),
+            meta: { title: '普通食品管理', icon: 'el-icon-food' }
+          },
+          {
+            path: 'health-food',
+            name: 'HealthFood',
+            component: () => import('@/views/health-food/index.vue'),
+            meta: { title: '保健食品管理', icon: 'el-icon-apple' }
+          },
+          {
+            path: 'medical-device',
+            name: 'MedicalDevice',
+            component: () => import('@/views/medical-device/index.vue'),
+            meta: { title: '医疗器械管理', icon: 'el-icon-s-cooperation' }
+          }
+        ]
       },
       {
         path: 'expert',
