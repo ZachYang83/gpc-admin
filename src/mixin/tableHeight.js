@@ -6,8 +6,8 @@
  *   export default { mixins: [tableHeightMixin], ... }
  *   <el-table ref="table" :height="tableHeight" ...>
  *
- * 作用：让表格内容区固定高度、表内滚动，避免数据条数变化时
- * （例如筛选后命中从 10 条变成 2 条）表格高度变化、分页栏上下跳动。
+ * 作用：计算表格可用高度，透传给 el-table 的 height，让表体固定高度、表内滚动，
+ *      避免数据条数变化时（例如筛选后命中从 10 条变成 2 条）表格高度变化、分页栏上下跳动。
  */
 export default {
   data() {
@@ -20,7 +20,7 @@ export default {
     this._resizeHandler = () => this.calcTableHeight()
     window.addEventListener('resize', this._resizeHandler)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     window.removeEventListener('resize', this._resizeHandler)
   },
   methods: {

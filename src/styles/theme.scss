@@ -1,0 +1,42 @@
+/**
+ * 浅蓝色风格（Light Blue）主题
+ * 通过覆盖 Element Plus 的 CSS 变量全局换色：主色浅蓝 + 整组 light/dark 阶梯，
+ * 这样按钮 hover、选中行、tag 浅底、分页激活态等都会统一为浅蓝。
+ */
+
+:root {
+  /* 主色 + 阶梯（Element Plus 内部引用 --el-color-primary-light-N）
+     浅蓝色风格：blue-500 作主色，整组 blue 阶梯 */
+  --el-color-primary: #3b82f6;
+  --el-color-primary-light-3: #60a5fa;
+  --el-color-primary-light-5: #93c5fd;
+  --el-color-primary-light-7: #bfdbfe;
+  --el-color-primary-light-8: #dbeafe;
+  --el-color-primary-light-9: #eff6ff;
+  --el-color-primary-dark-2: #2563eb;
+
+  /* 功能色微调，更沉稳 */
+  --el-color-success: #16a34a;
+  --el-color-warning: #d97706;
+  --el-color-danger: #e11d48;
+  --el-color-info: #64748b;
+
+  /* 圆角：更柔和现代 */
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 20px;
+
+  /* 字体：数字/标题用 Sora，正文中文栈 */
+  --el-font-family: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  /* 自有设计令牌 */
+  --gpc-bg: #f5f6fa;
+  --gpc-sidebar-from: #1e293b;
+  --gpc-sidebar-to: #0f172a;
+  --gpc-card-border: #eef0f4;
+  --gpc-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --gpc-shadow-md: 0 6px 16px rgba(16, 24, 40, 0.08), 0 2px 6px rgba(16, 24, 40, 0.05);
+  --gpc-radius-card: 12px;
+  --gpc-radius-modal: 14px;
+}

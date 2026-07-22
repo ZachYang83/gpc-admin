@@ -1,20 +1,30 @@
 <template>
-  <div class="app-container">
+  <div class="app-container dashboard">
+    <!-- 统计卡片 -->
     <el-row :gutter="16">
-      <el-col v-for="c in cards" :key="c.key" :span="6">
-        <el-card shadow="hover" class="stat-card" :style="{ background: c.bg }">
-          <div class="stat-label">{{ c.label }}</div>
-          <div class="stat-value">{{ stats[c.key] }}</div>
-          <div class="stat-foot">{{ c.table }}</div>
-        </el-card>
+      <el-col v-for="(c, i) in cards" :key="c.key" :xs="12" :sm="12" :md="8" :lg="6">
+        <div class="stat-card" :style="{ animationDelay: i * 60 + 'ms' }">
+          <div class="stat-chip" :style="{ background: c.chipBg, color: c.chipFg }">
+            <el-icon :size="22"><component :is="c.icon" /></el-icon>
+          </div>
+          <div class="stat-meta">
+            <div class="stat-label">{{ c.label }}</div>
+            <div class="stat-value font-display">{{ stats[c.key] }}</div>
+            <div class="stat-foot">{{ c.table }}</div>
+          </div>
+        </div>
       </el-col>
     </el-row>
 
-    <el-card shadow="never" class="welcome">
-      <div class="welcome-title">欢迎使用 GPC 后台管理系统</div>
-      <p>左侧菜单可进行 <b>药品 / 化妆品 / 消毒产品 / 普通食品 / 保健食品 / 医疗器械 / 专家</b> 数据的新增、编辑、删除与查询。</p>
-      <p>提示：写入接口未启用后端鉴权，仅供内网/演示使用。</p>
-    </el-card>
+    <!-- 欢迎横幅 -->
+    <div class="welcome-banner">
+      <div class="welcome-glow" aria-hidden="true" />
+      <div class="welcome-content">
+        <div class="welcome-title font-display">欢迎使用 GPC 后台管理系统</div>
+        <p>左侧菜单可进行 <b>药品 / 化妆品 / 消毒产品 / 普通食品 / 保健食品 / 医疗器械 / 专家</b> 数据的新增、编辑、删除与查询。</p>
+        <p>提示：写入接口未启用后端鉴权，仅供内网 / 演示使用。</p>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -36,13 +46,13 @@ export default {
         generalFood: '—', healthFood: '—', medicalDevice: '—'
       },
       cards: [
-        { key: 'drug', label: '药品总数', table: 't_drug', bg: 'linear-gradient(135deg, #409eff, #66b1ff)' },
-        { key: 'cosmetic', label: '化妆品总数', table: 't_cosmetic', bg: 'linear-gradient(135deg, #f56c6c, #f89898)' },
-        { key: 'disinfection', label: '消毒产品总数', table: 't_disinfection_product', bg: 'linear-gradient(135deg, #e6a23c, #f0b78a)' },
-        { key: 'generalFood', label: '普通食品总数', table: 't_general_food', bg: 'linear-gradient(135deg, #67c23a, #95d475)' },
-        { key: 'healthFood', label: '保健食品总数', table: 't_health_food', bg: 'linear-gradient(135deg, #13c2c2, #5cdbd3)' },
-        { key: 'medicalDevice', label: '医疗器械总数', table: 't_medical_device', bg: 'linear-gradient(135deg, #722ed1, #b37feb)' },
-        { key: 'expert', label: '专家总数', table: 't_expert_master', bg: 'linear-gradient(135deg, #eb2f96, #ff85c0)' }
+        { key: 'drug', label: '药品总数', table: 't_drug', icon: 'FirstAidKit', chipBg: '#eff6ff', chipFg: '#3b82f6' },
+        { key: 'cosmetic', label: '化妆品总数', table: 't_cosmetic', icon: 'MagicStick', chipBg: '#ffe4ec', chipFg: '#e11d48' },
+        { key: 'disinfection', label: '消毒产品总数', table: 't_disinfection_product', icon: 'Cpu', chipBg: '#fff1dd', chipFg: '#d97706' },
+        { key: 'generalFood', label: '普通食品总数', table: 't_general_food', icon: 'Food', chipBg: '#dcfce7', chipFg: '#16a34a' },
+        { key: 'healthFood', label: '保健食品总数', table: 't_health_food', icon: 'Apple', chipBg: '#cffafe', chipFg: '#0891b2' },
+        { key: 'medicalDevice', label: '医疗器械总数', table: 't_medical_device', icon: 'Suitcase', chipBg: '#ccfbf1', chipFg: '#0d9488' },
+        { key: 'expert', label: '专家总数', table: 't_expert_master', icon: 'User', chipBg: '#fce7f3', chipFg: '#db2777' }
       ]
     }
   },
@@ -72,39 +82,101 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.dashboard {
+  padding: 20px;
+}
+
+/* 统计卡片 */
 .stat-card {
-  text-align: center;
-  color: #fff;
-  border: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--gpc-card-border);
+  border-radius: var(--gpc-radius-card);
+  box-shadow: var(--gpc-shadow-sm);
+  padding: 18px 18px;
   margin-bottom: 16px;
-  ::v-deep .el-card__body {
-    padding: 22px;
-  }
-  .stat-label {
-    font-size: 14px;
-    opacity: 0.9;
-  }
-  .stat-value {
-    font-size: 32px;
-    font-weight: 700;
-    margin: 8px 0;
-  }
-  .stat-foot {
-    font-size: 12px;
-    opacity: 0.8;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  opacity: 0;
+  animation: card-in 0.5s ease forwards;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--gpc-shadow-md);
   }
 }
-.welcome {
-  margin-top: 16px;
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.stat-chip {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stat-meta {
+  min-width: 0;
+}
+.stat-label {
+  font-size: 13px;
+  color: #64748b;
+}
+.stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+  margin: 2px 0;
+}
+.stat-foot {
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: 'Sora', monospace;
+}
+
+/* 欢迎横幅 */
+.welcome-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 60%, #60a5fa 130%);
+  border-radius: var(--gpc-radius-card);
+  padding: 32px 36px;
+  margin-top: 8px;
+  color: #fff;
+}
+.welcome-glow {
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.6), transparent 70%);
+  pointer-events: none;
+}
+.welcome-content {
+  position: relative;
+  z-index: 1;
   .welcome-title {
-    font-size: 16px;
+    font-size: 20px;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   p {
-    color: #606266;
-    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.9;
     margin: 4px 0;
+    font-size: 14px;
   }
 }
 </style>

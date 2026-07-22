@@ -7,7 +7,7 @@
         placeholder="通用名 / 企业简称 / 批准文号 / 生产单位"
         clearable
         style="width: 280px"
-        @keyup.enter.native="handleQuery"
+        @keyup.enter="handleQuery"
       />
       <el-select v-model="queryParams.marketStatus" placeholder="上市状态" clearable style="width: 130px">
         <el-option v-for="o in marketStatusOpts" :key="o" :label="o" :value="o" />
@@ -22,9 +22,9 @@
       <el-select v-model="queryParams.productCategory" placeholder="产品大类" clearable style="width: 140px">
         <el-option v-for="o in categoryOpts" :key="o" :label="o" :value="o" />
       </el-select>
-      <el-button type="primary" icon="el-icon-search" @click="handleQuery">查询</el-button>
-      <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
-      <el-button type="success" icon="el-icon-plus" @click="handleAdd">新增药品</el-button>
+      <el-button type="primary"><el-icon><Search /></el-icon><span>查询</span></el-button>
+      <el-button><el-icon><Refresh /></el-icon><span>重置</span></el-button>
+      <el-button type="success"><el-icon><Plus /></el-icon><span>新增药品</span></el-button>
     </div>
 
     <!-- 列表 -->
@@ -36,18 +36,19 @@
         <el-table-column prop="approvalNumber" label="批准文号" min-width="150" show-overflow-tooltip />
         <el-table-column prop="manufacturerName" label="生产单位名称" min-width="180" show-overflow-tooltip />
         <el-table-column label="上市状态" width="100" align="center">
-          <template slot-scope="{ row }">
-            <el-tag :type="statusTagType(row.marketStatus)" size="mini">{{ row.marketStatus || '—' }}</el-tag>
+          <template #default="{ row }">
+            <el-tag :type="statusTagType(row.marketStatus)" effect="light" size="small">{{ row.marketStatus || '—' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="medicalInsuranceCategory" label="医保类别" width="100" align="center" />
         <el-table-column prop="nationalEssentialDrug" label="国家基药" width="90" align="center" />
         <el-table-column prop="productCategory" label="产品大类" width="100" align="center" />
         <el-table-column prop="drugRegistrationClass" label="注册分类" min-width="120" show-overflow-tooltip />
-        <el-table-column label="操作" width="150" align="center" fixed="right">
-          <template slot-scope="{ row }">
-            <el-button type="text" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="text" class="danger" @click="handleDelete(row)">删除</el-button>
+        <el-table-column label="操作" width="180" align="center" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="handleView(row)">查看</el-button>
+            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -67,8 +68,8 @@
     </el-card>
 
     <!-- 新增 / 编辑 -->
-    <el-dialog :title="dialogType === 'add' ? '新增药品' : '编辑药品'" :visible.sync="dialogVisible" width="820px" @closed="resetForm">
-      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+    <el-dialog :title="dialogType === 'view' ? '查看药品' : dialogType === 'edit' ? '编辑药品' : '新增药品'" v-model="dialogVisible" width="820px" @closed="resetForm">
+      <el-form ref="form" :model="form" :rules="rules" :disabled="dialogType === 'view'" label-width="120px">
         <el-row :gutter="16">
           <el-col :span="12">
             <el-form-item label="产品ID">
@@ -117,106 +118,50 @@
               <el-input v-model="form.drugRegistrationClass" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="批准文号"><el-input v-model="form.approvalNumber" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="规格"><el-input v-model="form.specification" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="剂型"><el-input v-model="form.dosageForm" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="生产单位名称"><el-input v-model="form.manufacturerName" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="生产单位信用代码"><el-input v-model="form.manufacturerCreditCode" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="许可持有人"><el-input v-model="form.holderName" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="持有人信用代码"><el-input v-model="form.holderCreditCode" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="治疗大类"><el-input v-model="form.therapyCategoryL1" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="治疗中类"><el-input v-model="form.therapyCategoryL2" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="治疗小类"><el-input v-model="form.therapyCategoryL3" /></el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="成分"><el-input v-model="form.ingredients" type="textarea" :rows="2" /></el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="进口成分"><el-input v-model="form.importedIngredients" type="textarea" :rows="2" /></el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="适应症/主治"><el-input v-model="form.indications" type="textarea" :rows="2" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="道地药材"><el-input v-model="form.tcmAuthenticHerb" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="中药保护等级"><el-input v-model="form.tcmProtectionLevel" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="靶点"><el-input v-model="form.chemicalDrugTarget" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="一致性评价"><el-input v-model="form.consistencyEvaluationStatus" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="给药途径"><el-input v-model="form.biologicRoute" /></el-form-item>
-          </el-col>
+          <el-col :span="12"><el-form-item label="批准文号"><el-input v-model="form.approvalNumber" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="规格"><el-input v-model="form.specification" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="剂型"><el-input v-model="form.dosageForm" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="生产单位名称"><el-input v-model="form.manufacturerName" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="生产单位信用代码"><el-input v-model="form.manufacturerCreditCode" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="许可持有人"><el-input v-model="form.holderName" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="持有人信用代码"><el-input v-model="form.holderCreditCode" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="治疗大类"><el-input v-model="form.therapyCategoryL1" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="治疗中类"><el-input v-model="form.therapyCategoryL2" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="治疗小类"><el-input v-model="form.therapyCategoryL3" /></el-form-item></el-col>
+          <el-col :span="24"><el-form-item label="成分"><el-input v-model="form.ingredients" type="textarea" :rows="2" /></el-form-item></el-col>
+          <el-col :span="24"><el-form-item label="进口成分"><el-input v-model="form.importedIngredients" type="textarea" :rows="2" /></el-form-item></el-col>
+          <el-col :span="24"><el-form-item label="适应症/主治"><el-input v-model="form.indications" type="textarea" :rows="2" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="道地药材"><el-input v-model="form.tcmAuthenticHerb" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="中药保护等级"><el-input v-model="form.tcmProtectionLevel" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="靶点"><el-input v-model="form.chemicalDrugTarget" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="一致性评价"><el-input v-model="form.consistencyEvaluationStatus" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="给药途径"><el-input v-model="form.biologicRoute" /></el-form-item></el-col>
           <el-col :span="8">
             <el-form-item label="专利到期">
-              <el-date-picker v-model="form.patentExpireDate" type="date" value-format="yyyy-MM-dd" placeholder="选择日期" style="width: 100%" />
+              <el-date-picker v-model="form.patentExpireDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="专利名称"><el-input v-model="form.patentNames" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="专利号"><el-input v-model="form.patentNumbers" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="2021销量(万)"><el-input-number v-model="form.sales2021" :controls="false" style="width: 100%" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="2022销量(万)"><el-input-number v-model="form.sales2022" :controls="false" style="width: 100%" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="2023销量(万)"><el-input-number v-model="form.sales2023" :controls="false" style="width: 100%" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="2024销量(万)"><el-input-number v-model="form.sales2024" :controls="false" style="width: 100%" /></el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="2025销量(万)"><el-input-number v-model="form.sales2025" :controls="false" style="width: 100%" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="产品照片(文件名)"><el-input v-model="form.productImage" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="填报人"><el-input v-model="form.reporter" /></el-form-item>
-          </el-col>
+          <el-col :span="12"><el-form-item label="专利名称"><el-input v-model="form.patentNames" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="专利号"><el-input v-model="form.patentNumbers" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2021销量(万)"><el-input-number v-model="form.sales2021" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2022销量(万)"><el-input-number v-model="form.sales2022" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2023销量(万)"><el-input-number v-model="form.sales2023" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2024销量(万)"><el-input-number v-model="form.sales2024" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="2025销量(万)"><el-input-number v-model="form.sales2025" :controls="false" style="width: 100%" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="产品照片(文件名)"><el-input v-model="form.productImage" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="填报人"><el-input v-model="form.reporter" /></el-form-item></el-col>
           <el-col :span="12">
             <el-form-item label="填报日期">
-              <el-date-picker v-model="form.reportDate" type="date" value-format="yyyy-MM-dd" placeholder="选择日期" style="width: 100%" />
+              <el-date-picker v-model="form.reportDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="核心优势"><el-input v-model="form.coreAdvantages" type="textarea" :rows="2" /></el-form-item>
-          </el-col>
+          <el-col :span="24"><el-form-item label="核心优势"><el-input v-model="form.coreAdvantages" type="textarea" :rows="2" /></el-form-item></el-col>
         </el-row>
       </el-form>
-      <div slot="footer">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
-      </div>
+      <template #footer>
+        <el-button @click="dialogVisible = false">{{ dialogType === 'view' ? '关 闭' : '取 消' }}</el-button>
+        <el-button v-if="dialogType !== 'view'" type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -349,6 +294,11 @@ export default {
       this.form = Object.assign(defaultForm(), row)
       this.dialogVisible = true
     },
+    handleView(row) {
+      this.dialogType = 'view'
+      this.form = Object.assign(defaultForm(), row)
+      this.dialogVisible = true
+    },
     submitForm() {
       // 字符串字段去首尾空格：全空格变空串会被必填校验拦截，也避免把纯空格存入库
       Object.keys(this.form).forEach(k => {
@@ -390,9 +340,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.danger {
-  color: #f56c6c;
-}
-</style>

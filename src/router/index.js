@@ -1,8 +1,5 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { getToken } from '@/utils/request'
-
-Vue.use(VueRouter)
 
 const routes = [
   {
@@ -20,49 +17,49 @@ const routes = [
         path: 'dashboard',
         name: 'Dashboard',
         component: () => import('@/views/dashboard/index.vue'),
-        meta: { title: '首页', icon: 'el-icon-s-home' }
+        meta: { title: '首页', icon: 'HomeFilled' }
       },
       {
         path: 'product-management',
         name: 'ProductManagement',
         component: () => import('@/views/product-management/index.vue'),
-        meta: { title: '产品管理', icon: 'el-icon-goods' },
+        meta: { title: '产品管理', icon: 'Goods' },
         children: [
           {
             path: 'drug',
             name: 'Drug',
             component: () => import('@/views/drug/index.vue'),
-            meta: { title: '药品管理', icon: 'el-icon-first-aid-kit' }
+            meta: { title: '药品管理', icon: 'FirstAidKit' }
           },
           {
             path: 'cosmetic',
             name: 'Cosmetic',
             component: () => import('@/views/cosmetic/index.vue'),
-            meta: { title: '化妆品管理', icon: 'el-icon-magic-stick' }
+            meta: { title: '化妆品管理', icon: 'MagicStick' }
           },
           {
             path: 'disinfection-product',
             name: 'DisinfectionProduct',
             component: () => import('@/views/disinfection-product/index.vue'),
-            meta: { title: '消毒产品管理', icon: 'el-icon-cpu' }
+            meta: { title: '消毒产品管理', icon: 'Cpu' }
           },
           {
             path: 'general-food',
             name: 'GeneralFood',
             component: () => import('@/views/general-food/index.vue'),
-            meta: { title: '普通食品管理', icon: 'el-icon-food' }
+            meta: { title: '普通食品管理', icon: 'Food' }
           },
           {
             path: 'health-food',
             name: 'HealthFood',
             component: () => import('@/views/health-food/index.vue'),
-            meta: { title: '保健食品管理', icon: 'el-icon-apple' }
+            meta: { title: '保健食品管理', icon: 'Apple' }
           },
           {
             path: 'medical-device',
             name: 'MedicalDevice',
             component: () => import('@/views/medical-device/index.vue'),
-            meta: { title: '医疗器械管理', icon: 'el-icon-s-cooperation' }
+            meta: { title: '医疗器械管理', icon: 'Suitcase' }
           }
         ]
       },
@@ -70,14 +67,15 @@ const routes = [
         path: 'expert',
         name: 'Expert',
         component: () => import('@/views/expert/index.vue'),
-        meta: { title: '专家管理', icon: 'el-icon-user' }
+        meta: { title: '专家管理', icon: 'User' }
       }
     ]
   },
-  { path: '*', redirect: '/' }
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
-const router = new VueRouter({
+const router = createRouter({
+  history: createWebHistory(),
   routes
 })
 
