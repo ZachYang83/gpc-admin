@@ -7,14 +7,14 @@
         placeholder="专家姓名"
         clearable
         style="width: 220px"
-        @keyup.enter.native="handleQuery"
+        @keyup.enter="handleQuery"
       />
       <el-select v-model="queryParams.honer" placeholder="荣誉" clearable style="width: 160px">
         <el-option v-for="o in honerOpts" :key="o" :label="o" :value="o" />
       </el-select>
-      <el-button type="primary" icon="el-icon-search" @click="handleQuery">查询</el-button>
-      <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
-      <el-button type="success" icon="el-icon-plus" @click="handleAdd">新增专家</el-button>
+      <el-button type="primary"><el-icon><Search /></el-icon><span>查询</span></el-button>
+      <el-button><el-icon><Refresh /></el-icon><span>重置</span></el-button>
+      <el-button type="success"><el-icon><Plus /></el-icon><span>新增专家</span></el-button>
     </div>
 
     <!-- 列表 -->
@@ -26,10 +26,11 @@
         <el-table-column prop="expertise" label="擅长领域" min-width="160" show-overflow-tooltip />
         <el-table-column prop="cooperativeUnit" label="合作单位" min-width="140" show-overflow-tooltip />
         <el-table-column prop="cooperativeProduct" label="合作产品" min-width="180" show-overflow-tooltip />
-        <el-table-column label="操作" width="150" align="center" fixed="right">
-          <template slot-scope="{ row }">
-            <el-button type="text" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="text" class="danger" @click="handleDelete(row)">删除</el-button>
+        <el-table-column label="操作" width="180" align="center" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="handleView(row)">查看</el-button>
+            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -49,8 +50,8 @@
     </el-card>
 
     <!-- 新增 / 编辑 -->
-    <el-dialog :title="dialogType === 'add' ? '新增专家' : '编辑专家'" :visible.sync="dialogVisible" width="640px" @closed="resetForm">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-dialog :title="dialogType === 'view' ? '查看专家' : dialogType === 'edit' ? '编辑专家' : '新增专家'" v-model="dialogVisible" width="640px" @closed="resetForm">
+      <el-form ref="form" :model="form" :rules="rules" :disabled="dialogType === 'view'" label-width="100px">
         <el-form-item label="专家姓名" prop="name">
           <el-input v-model="form.name" />
         </el-form-item>
@@ -66,10 +67,10 @@
         <el-form-item label="联系方式"><el-input v-model="form.contactInfo" type="textarea" :rows="2" /></el-form-item>
         <el-form-item label="头像文件名"><el-input v-model="form.avatar" /></el-form-item>
       </el-form>
-      <div slot="footer">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
-      </div>
+      <template #footer>
+        <el-button @click="dialogVisible = false">{{ dialogType === 'view' ? '关 闭' : '取 消' }}</el-button>
+        <el-button v-if="dialogType !== 'view'" type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -126,33 +127,16 @@ export default {
         this.loading = false
       }
     },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.fetchList()
-    },
+    handleQuery() { this.queryParams.pageNum = 1; this.fetchList() },
     resetQuery() {
       this.queryParams = { pageNum: 1, pageSize: this.queryParams.pageSize, keyword: '', honer: '' }
       this.fetchList()
     },
-    handleSizeChange(size) {
-      this.queryParams.pageSize = size
-      this.queryParams.pageNum = 1
-      this.fetchList()
-    },
-    handlePageChange(page) {
-      this.queryParams.pageNum = page
-      this.fetchList()
-    },
-    handleAdd() {
-      this.dialogType = 'add'
-      this.form = defaultForm()
-      this.dialogVisible = true
-    },
-    handleEdit(row) {
-      this.dialogType = 'edit'
-      this.form = Object.assign(defaultForm(), row)
-      this.dialogVisible = true
-    },
+    handleSizeChange(size) { this.queryParams.pageSize = size; this.queryParams.pageNum = 1; this.fetchList() },
+    handlePageChange(page) { this.queryParams.pageNum = page; this.fetchList() },
+    handleAdd() { this.dialogType = 'add'; this.form = defaultForm(); this.dialogVisible = true },
+    handleEdit(row) { this.dialogType = 'edit'; this.form = Object.assign(defaultForm(), row); this.dialogVisible = true },
+    handleView(row) { this.dialogType = 'view'; this.form = Object.assign(defaultForm(), row); this.dialogVisible = true },
     submitForm() {
       // 字符串字段去首尾空格：全空格变空串会被必填校验拦截，也避免把纯空格存入库
       Object.keys(this.form).forEach(k => {
@@ -169,29 +153,16 @@ export default {
             this.fetchList()
           })
           .catch(() => {})
-          .finally(() => {
-            this.submitting = false
-          })
+          .finally(() => { this.submitting = false })
       })
     },
     handleDelete(row) {
       this.$confirm(`确认删除专家「${row.name}」吗？`, '提示', { type: 'warning' })
         .then(() => deleteExpert(row.id))
-        .then(() => {
-          this.$message.success('删除成功')
-          this.fetchList()
-        })
+        .then(() => { this.$message.success('删除成功'); this.fetchList() })
         .catch(() => {})
     },
-    resetForm() {
-      this.$refs.form && this.$refs.form.clearValidate()
-    }
+    resetForm() { this.$refs.form && this.$refs.form.clearValidate() }
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.danger {
-  color: #f56c6c;
-}
-</style>

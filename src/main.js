@@ -1,14 +1,29 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
-import ElementUI from 'element-ui'
-import 'element-ui/lib/theme-chalk/index.css'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn'
 import './styles/index.scss'
 
-Vue.use(ElementUI, { size: 'small' })
-Vue.config.productionTip = false
+// 日期选择器面板中文（Element Plus 内部依赖 dayjs）
+dayjs.locale('zh-cn')
 
-new Vue({
-  router,
-  render: h => h(App)
-}).$mount('#app')
+const app = createApp(App)
+
+app.use(router)
+app.use(ElementPlus, { size: 'default' })
+
+// 全局注册所有图标，模板中可直接 <el-icon><Search/></el-icon>
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component)
+}
+
+// 还原原始 Element 用法：视图中 this.$message / this.$confirm 继续可用
+app.config.globalProperties.$message = ElMessage
+app.config.globalProperties.$confirm = ElMessageBox.confirm
+
+app.mount('#app')

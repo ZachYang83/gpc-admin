@@ -7,7 +7,7 @@
         placeholder="产品名称 / 品牌 / 注册备案号 / 持有人 / 生产单位"
         clearable
         style="width: 320px"
-        @keyup.enter.native="handleQuery"
+        @keyup.enter="handleQuery"
       />
       <el-select v-model="queryParams.productCategory" placeholder="产品大类" clearable filterable allow-create default-first-option style="width: 150px">
         <el-option v-for="o in categoryOpts" :key="o" :label="o" :value="o" />
@@ -15,9 +15,9 @@
       <el-select v-model="queryParams.marketStatus" placeholder="上市状态" clearable style="width: 130px">
         <el-option v-for="o in marketStatusOpts" :key="o" :label="o" :value="o" />
       </el-select>
-      <el-button type="primary" icon="el-icon-search" @click="handleQuery">查询</el-button>
-      <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
-      <el-button type="success" icon="el-icon-plus" @click="handleAdd">新增保健食品</el-button>
+      <el-button type="primary"><el-icon><Search /></el-icon><span>查询</span></el-button>
+      <el-button><el-icon><Refresh /></el-icon><span>重置</span></el-button>
+      <el-button type="success"><el-icon><Plus /></el-icon><span>新增保健食品</span></el-button>
     </div>
 
     <!-- 列表 -->
@@ -30,15 +30,16 @@
         <el-table-column prop="holderName" label="许可持有人" min-width="170" show-overflow-tooltip />
         <el-table-column prop="manufacturerName" label="生产单位" min-width="170" show-overflow-tooltip />
         <el-table-column label="上市状态" width="100" align="center">
-          <template slot-scope="{ row }">
-            <el-tag :type="statusTagType(row.marketStatus)" size="mini">{{ row.marketStatus || '—' }}</el-tag>
+          <template #default="{ row }">
+            <el-tag :type="statusTagType(row.marketStatus)" effect="light" size="small">{{ row.marketStatus || '—' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="productCategory" label="产品大类" width="110" align="center" />
-        <el-table-column label="操作" width="150" align="center" fixed="right">
-          <template slot-scope="{ row }">
-            <el-button type="text" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="text" class="danger" @click="handleDelete(row)">删除</el-button>
+        <el-table-column label="操作" width="180" align="center" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="handleView(row)">查看</el-button>
+            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -58,8 +59,8 @@
     </el-card>
 
     <!-- 新增 / 编辑 -->
-    <el-dialog :title="dialogType === 'add' ? '新增保健食品' : '编辑保健食品'" :visible.sync="dialogVisible" width="820px" @closed="resetForm">
-      <el-form ref="form" :model="form" :rules="rules" label-width="130px">
+    <el-dialog :title="dialogType === 'view' ? '查看保健食品' : dialogType === 'edit' ? '编辑保健食品' : '新增保健食品'" v-model="dialogVisible" width="820px" @closed="resetForm">
+      <el-form ref="form" :model="form" :rules="rules" :disabled="dialogType === 'view'" label-width="130px">
         <el-row :gutter="16">
           <el-col :span="12"><el-form-item label="产品ID"><el-input v-model="form.productId" disabled placeholder="系统自动生成" /></el-form-item></el-col>
           <el-col :span="12"><el-form-item label="产品名称" prop="productName"><el-input v-model="form.productName" /></el-form-item></el-col>
@@ -98,23 +99,23 @@
           <el-col :span="8"><el-form-item label="2025销量(万)"><el-input-number v-model="form.sales2025" :controls="false" style="width: 100%" /></el-form-item></el-col>
           <el-col :span="12">
             <el-form-item label="专利到期">
-              <el-date-picker v-model="form.patentExpireDate" type="date" value-format="yyyy-MM-dd" placeholder="选择日期" style="width: 100%" />
+              <el-date-picker v-model="form.patentExpireDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :span="12"><el-form-item label="产品照片(文件名)"><el-input v-model="form.productImage" /></el-form-item></el-col>
           <el-col :span="12"><el-form-item label="填报人"><el-input v-model="form.reporter" /></el-form-item></el-col>
           <el-col :span="12">
             <el-form-item label="填报日期">
-              <el-date-picker v-model="form.reportDate" type="date" value-format="yyyy-MM-dd" placeholder="选择日期" style="width: 100%" />
+              <el-date-picker v-model="form.reportDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :span="24"><el-form-item label="核心优势"><el-input v-model="form.coreAdvantages" type="textarea" :rows="2" /></el-form-item></el-col>
         </el-row>
       </el-form>
-      <div slot="footer">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
-      </div>
+      <template #footer>
+        <el-button @click="dialogVisible = false">{{ dialogType === 'view' ? '关 闭' : '取 消' }}</el-button>
+        <el-button v-if="dialogType !== 'view'" type="primary" :loading="submitting" @click="submitForm">确 定</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -211,6 +212,7 @@ export default {
     handlePageChange(page) { this.queryParams.pageNum = page; this.fetchList() },
     handleAdd() { this.dialogType = 'add'; this.form = defaultForm(); this.dialogVisible = true },
     handleEdit(row) { this.dialogType = 'edit'; this.form = Object.assign(defaultForm(), row); this.dialogVisible = true },
+    handleView(row) { this.dialogType = 'view'; this.form = Object.assign(defaultForm(), row); this.dialogVisible = true },
     submitForm() {
       // 字符串字段去首尾空格：全空格变空串会被必填校验拦截，也避免把纯空格存入库
       Object.keys(this.form).forEach(k => {
@@ -245,7 +247,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.danger { color: #f56c6c; }
-</style>

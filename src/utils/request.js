@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { Message } from 'element-ui'
+import { ElMessage as message } from 'element-plus'
 import router from '@/router'
 
 const TOKEN_KEY = 'gpcz_admin_token'
@@ -16,13 +16,13 @@ export function removeToken() {
   return localStorage.removeItem(TOKEN_KEY)
 }
 
-// 全局 axios 实例：baseURL 经 devServer.proxy 转发到后端 8080
+// 全局 axios 实例：baseURL 经 vite server.proxy 转发到后端 8080
 const service = axios.create({
   baseURL: '/api',
   timeout: 15000
 })
 
-// 请求拦截器：带上 mock 登录态
+// 请求拦截器：带上登录态
 service.interceptors.request.use(
   config => {
     const token = getToken()
@@ -42,7 +42,7 @@ service.interceptors.response.use(
       return res.data // 成功 → 直接返回业务数据 T
     }
     // 业务失败
-    Message.error((res && (res.msg || res.message)) || '请求失败')
+    message.error((res && (res.msg || res.message)) || '请求失败')
     // 未登录/登录过期：清理本地态并跳登录页
     if (res && res.code === 401) {
       removeToken()
@@ -51,7 +51,7 @@ service.interceptors.response.use(
     return Promise.reject(new Error((res && (res.msg || res.message)) || 'Error'))
   },
   error => {
-    Message.error(error.message || '网络异常，请稍后重试')
+    message.error(error.message || '网络异常，请稍后重试')
     return Promise.reject(error)
   }
 )
